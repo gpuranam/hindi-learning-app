@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hindi Learning Fun! 🎉</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="mascot" id="mascot">🦁</div>
+            <h1>Hindi Learning Fun!</h1>
+            <div class="header-stats">
+                <span class="stars-count">⭐ <span id="total-stars">0</span></span>
+            </div>
+        </header>
+
+        <!-- Main Navigation / Home Screen -->
+        <main id="home-screen" class="screen active">
+            <h2>Choose a Lesson! 📚</h2>
+            <div class="category-grid">
+                <button class="category-btn" data-category="greetings">
+                    <span class="category-icon">👋</span>
+                    <span class="category-name">Greetings</span>
+                    <span class="category-progress"></span>
+                </button>
+                <button class="category-btn" data-category="family">
+                    <span class="category-icon">👨‍👩‍👧</span>
+                    <span class="category-name">Family</span>
+                    <span class="category-progress"></span>
+                </button>
+                <button class="category-btn" data-category="numbers">
+                    <span class="category-icon">🔢</span>
+                    <span class="category-name">Numbers</span>
+                    <span class="category-progress"></span>
+                </button>
+                <button class="category-btn" data-category="colors">
+                    <span class="category-icon">🎨</span>
+                    <span class="category-name">Colors</span>
+                    <span class="category-progress"></span>
+                </button>
+                <button class="category-btn" data-category="food">
+                    <span class="category-icon">🍎</span>
+                    <span class="category-name">Food</span>
+                    <span class="category-progress"></span>
+                </button>
+                <button class="category-btn" data-category="animals">
+                    <span class="category-icon">🐕</span>
+                    <span class="category-name">Animals</span>
+                    <span class="category-progress"></span>
+                </button>
+            </div>
+
+            <div class="games-section">
+                <h2>Play Games! 🎮</h2>
+                <div class="games-grid">
+                    <button class="game-btn" data-game="match">
+                        <span class="game-icon">🎯</span>
+                        <span class="game-name">Match Game</span>
+                    </button>
+                    <button class="game-btn" data-game="listen">
+                        <span class="game-icon">👂</span>
+                        <span class="game-name">Listen & Pick</span>
+                    </button>
+                    <button class="game-btn" data-game="picture">
+                        <span class="game-icon">🖼️</span>
+                        <span class="game-name">Picture Quiz</span>
+                    </button>
+                </div>
+            </div>
+
+            <button class="progress-btn" id="show-progress">
+                🏆 My Progress
+            </button>
+        </main>
+
+        <!-- Flashcard Screen -->
+        <div id="flashcard-screen" class="screen">
+            <button class="back-btn" id="back-to-home">← Back</button>
+            <h2 id="lesson-title">Lesson</h2>
+
+            <div class="flashcard-container">
+                <div class="flashcard" id="flashcard">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">
+                            <div class="hindi-text" id="hindi-text">नमस्ते</div>
+                            <div class="romanized" id="romanized-text">Namaste</div>
+                            <button class="audio-btn" id="play-audio">🔊 Listen</button>
+                        </div>
+                        <div class="flashcard-back">
+                            <div class="english-text" id="english-text">Hello</div>
+                            <div class="hint-text">Tap to flip back!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-navigation">
+                <button class="nav-btn" id="prev-card">⬅️ Back</button>
+                <span class="card-counter" id="card-counter">1 / 5</span>
+                <button class="nav-btn" id="next-card">Next ➡️</button>
+            </div>
+
+            <button class="complete-btn" id="complete-lesson" style="display: none;">
+                ✨ Complete Lesson! ✨
+            </button>
+        </div>
+
+        <!-- Match Game Screen -->
+        <div id="match-game-screen" class="screen">
+            <button class="back-btn" id="back-from-match">← Back</button>
+            <h2>Match the Words! 🎯</h2>
+            <p class="game-instructions">Tap a Hindi word, then tap its English meaning!</p>
+
+            <div class="match-game-container">
+                <div class="match-column" id="hindi-column"></div>
+                <div class="match-column" id="english-column"></div>
+            </div>
+
+            <div class="game-score">
+                <span>Matches: <span id="match-score">0</span> / <span id="match-total">5</span></span>
+            </div>
+        </div>
+
+        <!-- Listen Game Screen -->
+        <div id="listen-game-screen" class="screen">
+            <button class="back-btn" id="back-from-listen">← Back</button>
+            <h2>Listen & Pick! 👂</h2>
+            <p class="game-instructions">Listen to the word and pick the correct answer!</p>
+
+            <button class="big-audio-btn" id="listen-audio">🔊 Play Sound</button>
+
+            <div class="listen-options" id="listen-options"></div>
+
+            <div class="game-score">
+                <span>Score: <span id="listen-score">0</span> / <span id="listen-total">5</span></span>
+            </div>
+        </div>
+
+        <!-- Picture Quiz Screen -->
+        <div id="picture-game-screen" class="screen">
+            <button class="back-btn" id="back-from-picture">← Back</button>
+            <h2>Picture Quiz! 🖼️</h2>
+            <p class="game-instructions">Look at the picture and pick the Hindi word!</p>
+
+            <div class="picture-display" id="picture-display">🍎</div>
+            <div class="picture-hint" id="picture-hint">Apple</div>
+
+            <div class="picture-options" id="picture-options"></div>
+
+            <div class="game-score">
+                <span>Score: <span id="picture-score">0</span> / <span id="picture-total">5</span></span>
+            </div>
+        </div>
+
+        <!-- Progress Screen -->
+        <div id="progress-screen" class="screen">
+            <button class="back-btn" id="back-from-progress">← Back</button>
+            <h2>My Progress! 🏆</h2>
+
+            <div class="total-progress">
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="overall-progress"></div>
+                </div>
+                <span id="progress-percent">0%</span> Complete
+            </div>
+
+            <div class="stars-display">
+                <h3>⭐ Total Stars: <span id="progress-stars">0</span></h3>
+            </div>
+
+            <div class="badges-section">
+                <h3>🏅 My Badges</h3>
+                <div class="badges-grid" id="badges-grid"></div>
+            </div>
+
+            <div class="category-progress-list" id="category-progress-list"></div>
+
+            <button class="reset-btn" id="reset-progress">🔄 Start Fresh</button>
+        </div>
+
+        <!-- Celebration Overlay -->
+        <div id="celebration" class="celebration hidden">
+            <div class="celebration-content">
+                <div class="celebration-emoji">🎉</div>
+                <h2 id="celebration-title">Amazing!</h2>
+                <p id="celebration-message">You earned a star!</p>
+                <div class="celebration-stars">⭐⭐⭐</div>
+                <button class="celebration-btn" id="celebration-close">Yay! 🎊</button>
+            </div>
+        </div>
+
+        <!-- Badge Unlock Overlay -->
+        <div id="badge-unlock" class="badge-unlock hidden">
+            <div class="badge-unlock-content">
+                <div class="badge-emoji" id="badge-emoji">🏆</div>
+                <h2>New Badge!</h2>
+                <p id="badge-name">First Steps</p>
+                <button class="celebration-btn" id="badge-close">Awesome! 🎊</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/lessons.js"></script>
+    <script src="js/progress.js"></script>
+    <script src="js/games.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
