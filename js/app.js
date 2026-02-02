@@ -39,6 +39,9 @@ function initializeApp() {
     // Setup event listeners
     setupEventListeners();
 
+    // Unlock audio on iOS (requires user gesture)
+    unlockAudioForIOS();
+
     // Check for Hindi voice availability
     checkHindiVoice();
 }
@@ -485,19 +488,48 @@ function closeBadgeUnlock() {
 }
 
 // ===========================================
-// HINDI TEXT-TO-SPEECH (Google Translate TTS)
+// HINDI TEXT-TO-SPEECH (Multi-platform support)
 // ===========================================
 
 let currentAudio = null;
+let hindiVoice = null;
+let isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+let isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 
 function checkHindiVoice() {
-    // No longer needed for Google TTS, but kept for compatibility
-    console.log('Using Google Translate TTS for natural Hindi pronunciation');
+    // Load voices for Web Speech API (needed for Safari/iOS)
+    if ('speechSynthesis' in window) {
+        const loadVoices = () => {
+            const voices = speechSynthesis.getVoices();
+            // Try to find Hindi voice
+            hindiVoice = voices.find(voice =>
+                voice.lang.includes('hi') ||
+                voice.name.toLowerCase().includes('hindi')
+            );
+            // Fallback to Indian English
+            if (!hindiVoice) {
+                hindiVoice = voices.find(voice =>
+                    voice.lang.includes('en-IN') ||
+                    voice.name.toLowerCase().includes('india')
+                );
+            }
+            console.log('Hindi voice:', hindiVoice ? hindiVoice.name : 'Using default');
+        };
+
+        // Chrome loads voices async, Safari has them immediately
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+        loadVoices();
+    }
+
+    console.log('TTS Mode:', (isSafari || isIOS) ? 'Web Speech API (Safari/iOS)' : 'Google Translate TTS');
 }
 
 /**
- * Speak Hindi text using Google Translate TTS
- * Pass the actual Hindi (Devanagari) text for natural pronunciation
+ * Speak Hindi text - uses best method for each platform
+ * Safari/iOS: Web Speech API (Google TTS blocked by CORS)
+ * Chrome/Others: Google Translate TTS (more natural)
  */
 function speakHindi(hindiText) {
     // Stop any currently playing audio
@@ -505,35 +537,93 @@ function speakHindi(hindiText) {
         currentAudio.pause();
         currentAudio = null;
     }
+    if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+    }
 
-    // Encode the Hindi text for URL
+    // Safari/iOS: Use Web Speech API (Google TTS is blocked)
+    if (isSafari || isIOS) {
+        speakWithWebSpeech(hindiText);
+        return;
+    }
+
+    // Chrome/Others: Try Google Translate TTS first (sounds more natural)
     const encodedText = encodeURIComponent(hindiText);
-
-    // Google Translate TTS URL
     const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodedText}&tl=hi&client=tw-ob`;
 
-    // Create and play audio
     currentAudio = new Audio(ttsUrl);
-    currentAudio.playbackRate = 0.9; // Slightly slower for learning
+    currentAudio.playbackRate = 0.9;
 
     currentAudio.play().catch(error => {
-        console.warn('Google TTS failed, falling back to Web Speech API:', error);
-        // Fallback to Web Speech API if Google TTS fails
-        speakHindiFallback(hindiText);
+        console.warn('Google TTS failed, using Web Speech API:', error);
+        speakWithWebSpeech(hindiText);
     });
 }
 
 /**
- * Fallback to Web Speech API if Google TTS is unavailable
+ * Speak using Web Speech API (works on Safari/iOS)
  */
-function speakHindiFallback(text) {
-    if ('speechSynthesis' in window) {
-        speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'hi-IN';
-        utterance.rate = 0.8;
-        speechSynthesis.speak(utterance);
+function speakWithWebSpeech(text) {
+    if (!('speechSynthesis' in window)) {
+        console.warn('Speech synthesis not supported');
+        return;
     }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    if (hindiVoice) {
+        utterance.voice = hindiVoice;
+    }
+
+    utterance.lang = 'hi-IN';
+    utterance.rate = 0.85; // Slower for learning
+    utterance.pitch = 1.0;
+
+    // iOS sometimes needs a small delay
+    setTimeout(() => {
+        speechSynthesis.speak(utterance);
+    }, 10);
+}
+
+/**
+ * Unlock audio playback on iOS
+ * iOS requires a user gesture before audio/speech can play
+ */
+let audioUnlocked = false;
+function unlockAudioForIOS() {
+    if (audioUnlocked) return;
+
+    const unlock = () => {
+        if (audioUnlocked) return;
+
+        // Create silent audio context to unlock Web Audio
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const buffer = audioCtx.createBuffer(1, 1, 22050);
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            source.connect(audioCtx.destination);
+            source.start(0);
+            audioCtx.resume();
+        } catch (e) {}
+
+        // Trigger speech synthesis to unlock it
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance('');
+            utterance.volume = 0;
+            speechSynthesis.speak(utterance);
+        }
+
+        audioUnlocked = true;
+        console.log('Audio unlocked for iOS');
+
+        // Remove listeners after unlock
+        document.removeEventListener('touchstart', unlock);
+        document.removeEventListener('click', unlock);
+    };
+
+    document.addEventListener('touchstart', unlock, { once: true });
+    document.addEventListener('click', unlock, { once: true });
 }
 
 // Mascot animation on interactions
