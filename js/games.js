@@ -192,9 +192,9 @@ function loadNextListenQuestion() {
         optionsContainer.appendChild(option);
     });
 
-    // Auto-play the audio
+    // Auto-play the audio using Hindi text for natural pronunciation
     setTimeout(() => {
-        speakHindi(listenGameState.currentPhrase.romanized);
+        speakHindi(listenGameState.currentPhrase.hindi);
     }, 500);
 }
 
@@ -316,14 +316,37 @@ function checkPictureAnswer(index, element) {
     }, 1500);
 }
 
-// Play success sound using speech synthesis
+// Play success sound using Web Audio API
 function playSuccessSound() {
-    // Simple beep-like effect using speech
-    if ('speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance('Yes!');
-        utterance.rate = 2;
-        utterance.pitch = 1.5;
-        utterance.volume = 0.3;
-        speechSynthesis.speak(utterance);
+    try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        // Pleasant success chime
+        oscillator.frequency.value = 880; // A5 note
+        oscillator.type = 'sine';
+        gainNode.gain.value = 0.3;
+
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.15);
+
+        // Second higher note for "ding-ding" effect
+        setTimeout(() => {
+            const osc2 = audioContext.createOscillator();
+            const gain2 = audioContext.createGain();
+            osc2.connect(gain2);
+            gain2.connect(audioContext.destination);
+            osc2.frequency.value = 1175; // D6 note
+            osc2.type = 'sine';
+            gain2.gain.value = 0.3;
+            osc2.start();
+            osc2.stop(audioContext.currentTime + 0.2);
+        }, 100);
+    } catch (e) {
+        console.log('Audio not supported');
     }
 }

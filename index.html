@@ -53,6 +53,44 @@
                 </button>
             </div>
 
+            <!-- Conversations Section -->
+            <div class="conversations-section">
+                <h2>Learn Sentences! 💬</h2>
+                <p class="section-subtitle">Talk like a pro!</p>
+                <div class="conversation-grid" id="conversation-grid">
+                    <button class="conversation-btn" data-conversation="withFamily">
+                        <span class="conv-icon">👨‍👩‍👧</span>
+                        <span class="conv-name">With Family</span>
+                        <span class="conv-progress"></span>
+                    </button>
+                    <button class="conversation-btn" data-conversation="withGrandparents">
+                        <span class="conv-icon">👴👵</span>
+                        <span class="conv-name">Grandparents</span>
+                        <span class="conv-progress"></span>
+                    </button>
+                    <button class="conversation-btn" data-conversation="daily">
+                        <span class="conv-icon">🌞</span>
+                        <span class="conv-name">Daily Phrases</span>
+                        <span class="conv-progress"></span>
+                    </button>
+                    <button class="conversation-btn" data-conversation="polite">
+                        <span class="conv-icon">🙏</span>
+                        <span class="conv-name">Polite Words</span>
+                        <span class="conv-progress"></span>
+                    </button>
+                    <button class="conversation-btn" data-conversation="counting">
+                        <span class="conv-icon">🔢</span>
+                        <span class="conv-name">Counting</span>
+                        <span class="conv-progress"></span>
+                    </button>
+                    <button class="conversation-btn" data-conversation="animals">
+                        <span class="conv-icon">🦁</span>
+                        <span class="conv-name">About Animals</span>
+                        <span class="conv-progress"></span>
+                    </button>
+                </div>
+            </div>
+
             <div class="games-section">
                 <h2>Play Games! 🎮</h2>
                 <div class="games-grid">
@@ -104,6 +142,40 @@
             </div>
 
             <button class="complete-btn" id="complete-lesson" style="display: none;">
+                ✨ Complete Lesson! ✨
+            </button>
+        </div>
+
+        <!-- Sentence Learning Screen -->
+        <div id="sentence-screen" class="screen">
+            <button class="back-btn" id="back-from-sentence">← Back</button>
+            <h2 id="sentence-title">Conversation</h2>
+
+            <div class="sentence-card" id="sentence-card">
+                <div class="sentence-context" id="sentence-context">
+                    <span class="context-label">When to say this:</span>
+                    <span class="context-text" id="context-text">When you're hungry</span>
+                </div>
+
+                <div class="sentence-hindi" id="sentence-hindi">माँ, मुझे भूख लगी है।</div>
+                <div class="sentence-romanized" id="sentence-romanized">Maa, mujhe bhookh lagi hai.</div>
+                <div class="sentence-english" id="sentence-english">Mom, I am hungry.</div>
+
+                <button class="audio-btn sentence-audio" id="play-sentence-audio">🔊 Listen to Sentence</button>
+
+                <div class="linked-words-section">
+                    <span class="linked-label">Words you know:</span>
+                    <div class="linked-words" id="linked-words"></div>
+                </div>
+            </div>
+
+            <div class="card-navigation">
+                <button class="nav-btn" id="prev-sentence">⬅️ Back</button>
+                <span class="card-counter" id="sentence-counter">1 / 5</span>
+                <button class="nav-btn" id="next-sentence">Next ➡️</button>
+            </div>
+
+            <button class="complete-btn" id="complete-conversation" style="display: none;">
                 ✨ Complete Lesson! ✨
             </button>
         </div>
@@ -204,6 +276,7 @@
     </div>
 
     <script src="js/lessons.js"></script>
+    <script src="js/sentences.js"></script>
     <script src="js/progress.js"></script>
     <script src="js/games.js"></script>
     <script src="js/app.js"></script>

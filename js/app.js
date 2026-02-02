@@ -5,10 +5,16 @@ let currentCategory = null;
 let currentCardIndex = 0;
 let currentPhrases = [];
 
+// Sentence learning state
+let currentConversation = null;
+let currentSentenceIndex = 0;
+let currentSentences = [];
+
 // DOM Elements
 const screens = {
     home: document.getElementById('home-screen'),
     flashcard: document.getElementById('flashcard-screen'),
+    sentence: document.getElementById('sentence-screen'),
     matchGame: document.getElementById('match-game-screen'),
     listenGame: document.getElementById('listen-game-screen'),
     pictureGame: document.getElementById('picture-game-screen'),
@@ -26,6 +32,9 @@ function initializeApp() {
 
     // Update category progress indicators
     updateCategoryProgressDisplay();
+
+    // Update conversation progress indicators
+    updateConversationProgressDisplay();
 
     // Setup event listeners
     setupEventListeners();
@@ -55,8 +64,17 @@ function setupEventListeners() {
     // Progress button
     document.getElementById('show-progress').addEventListener('click', showProgressScreen);
 
+    // Conversation buttons
+    document.querySelectorAll('.conversation-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const conversation = btn.dataset.conversation;
+            openConversation(conversation);
+        });
+    });
+
     // Back buttons
     document.getElementById('back-to-home').addEventListener('click', goHome);
+    document.getElementById('back-from-sentence').addEventListener('click', goHome);
     document.getElementById('back-from-match').addEventListener('click', goHome);
     document.getElementById('back-from-listen').addEventListener('click', goHome);
     document.getElementById('back-from-picture').addEventListener('click', goHome);
@@ -69,10 +87,16 @@ function setupEventListeners() {
     document.getElementById('flashcard').addEventListener('click', flipCard);
     document.getElementById('complete-lesson').addEventListener('click', completeCurrentLesson);
 
+    // Sentence navigation
+    document.getElementById('prev-sentence').addEventListener('click', prevSentence);
+    document.getElementById('next-sentence').addEventListener('click', nextSentence);
+    document.getElementById('play-sentence-audio').addEventListener('click', playCurrentSentenceAudio);
+    document.getElementById('complete-conversation').addEventListener('click', completeCurrentConversation);
+
     // Listen game audio button
     document.getElementById('listen-audio').addEventListener('click', () => {
         if (listenGameState.currentPhrase) {
-            speakHindi(listenGameState.currentPhrase.romanized);
+            speakHindi(listenGameState.currentPhrase.hindi); // Use Hindi for natural pronunciation
         }
     });
 
@@ -102,6 +126,7 @@ function showScreen(screenName) {
 function goHome() {
     showScreen('home');
     updateCategoryProgressDisplay();
+    updateConversationProgressDisplay();
 }
 
 // Open a lesson
@@ -176,7 +201,7 @@ function nextCard() {
 // Play audio for current card
 function playCurrentAudio() {
     const phrase = currentPhrases[currentCardIndex];
-    speakHindi(phrase.romanized);
+    speakHindi(phrase.hindi); // Use Hindi (Devanagari) for natural pronunciation
 }
 
 // Complete current lesson
@@ -192,6 +217,133 @@ function completeCurrentLesson() {
             showBadgeUnlock(newBadges[0]);
         }, 2000);
     }
+}
+
+// ===========================================
+// CONVERSATION / SENTENCE LEARNING
+// ===========================================
+
+// Open a conversation lesson
+function openConversation(conversationKey) {
+    if (!conversations[conversationKey]) return;
+
+    currentConversation = conversationKey;
+    currentSentenceIndex = 0;
+    currentSentences = conversations[conversationKey].sentences;
+
+    // Update title
+    document.getElementById('sentence-title').textContent =
+        `${conversations[conversationKey].icon} ${conversations[conversationKey].name}`;
+
+    // Show sentence screen
+    showScreen('sentence');
+
+    // Update display
+    updateSentenceDisplay();
+}
+
+// Update sentence display
+function updateSentenceDisplay() {
+    const sentence = currentSentences[currentSentenceIndex];
+
+    // Update sentence content
+    document.getElementById('sentence-hindi').textContent = sentence.hindi;
+    document.getElementById('sentence-romanized').textContent = sentence.romanized;
+    document.getElementById('sentence-english').textContent = sentence.english;
+    document.getElementById('context-text').textContent = sentence.context;
+
+    // Update counter
+    document.getElementById('sentence-counter').textContent =
+        `${currentSentenceIndex + 1} / ${currentSentences.length}`;
+
+    // Update navigation buttons
+    document.getElementById('prev-sentence').disabled = currentSentenceIndex === 0;
+    document.getElementById('next-sentence').disabled = currentSentenceIndex === currentSentences.length - 1;
+
+    // Show complete button on last sentence
+    const completeBtn = document.getElementById('complete-conversation');
+    if (currentSentenceIndex === currentSentences.length - 1) {
+        completeBtn.style.display = 'block';
+    } else {
+        completeBtn.style.display = 'none';
+    }
+
+    // Update linked words
+    updateLinkedWordsDisplay(sentence.linkedWords);
+}
+
+// Update linked words display
+function updateLinkedWordsDisplay(linkedWords) {
+    const container = document.getElementById('linked-words');
+    container.innerHTML = '';
+
+    linkedWords.forEach(link => {
+        const wordDetails = getLinkedWordDetails(link.category, link.word);
+        if (wordDetails) {
+            const wordEl = document.createElement('div');
+            wordEl.className = 'linked-word';
+            wordEl.innerHTML = `
+                <span class="word-hindi">${wordDetails.hindi}</span>
+                <span class="word-english">${wordDetails.english}</span>
+            `;
+            wordEl.addEventListener('click', () => {
+                speakHindi(wordDetails.hindi); // Use Hindi for natural pronunciation
+            });
+            container.appendChild(wordEl);
+        }
+    });
+}
+
+// Navigate sentences
+function prevSentence() {
+    if (currentSentenceIndex > 0) {
+        currentSentenceIndex--;
+        updateSentenceDisplay();
+    }
+}
+
+function nextSentence() {
+    if (currentSentenceIndex < currentSentences.length - 1) {
+        currentSentenceIndex++;
+        updateSentenceDisplay();
+    }
+}
+
+// Play current sentence audio
+function playCurrentSentenceAudio() {
+    const sentence = currentSentences[currentSentenceIndex];
+    speakHindi(sentence.hindi); // Use Hindi (Devanagari) for natural pronunciation
+}
+
+// Complete current conversation
+function completeCurrentConversation() {
+    const sentenceCount = currentSentences.length;
+    const newBadges = completeSentenceLesson(currentConversation, sentenceCount);
+
+    // Show celebration
+    showCelebration('Sentences Learned!', `You learned ${sentenceCount} new sentences!`);
+
+    // Show badge if earned
+    if (newBadges.length > 0) {
+        setTimeout(() => {
+            showBadgeUnlock(newBadges[0]);
+        }, 2000);
+    }
+}
+
+// Update conversation progress display on home screen
+function updateConversationProgressDisplay() {
+    document.querySelectorAll('.conversation-btn').forEach(btn => {
+        const conversation = btn.dataset.conversation;
+        const progress = getConversationProgress(conversation);
+        const progressEl = btn.querySelector('.conv-progress');
+
+        if (progress.completed) {
+            progressEl.textContent = `✅ ⭐${progress.stars}`;
+        } else {
+            progressEl.textContent = '';
+        }
+    });
 }
 
 // Open a game
@@ -251,7 +403,13 @@ function updateBadgesDisplay() {
 // Update category progress list
 function updateCategoryProgressList() {
     const list = document.getElementById('category-progress-list');
-    list.innerHTML = '<h3 style="margin-bottom: 15px; color: #555;">Categories</h3>';
+    list.innerHTML = '';
+
+    // Word categories section
+    const wordHeader = document.createElement('h3');
+    wordHeader.style.cssText = 'margin-bottom: 15px; color: #555;';
+    wordHeader.textContent = 'Word Categories';
+    list.appendChild(wordHeader);
 
     Object.keys(lessons).forEach(category => {
         const lesson = lessons[category];
@@ -262,6 +420,26 @@ function updateCategoryProgressList() {
         item.innerHTML = `
             <span class="icon">${lesson.icon}</span>
             <span class="name">${lesson.name}</span>
+            <span class="stars">${progress.completed ? '✅' : '⭕'} ⭐${progress.stars}</span>
+        `;
+        list.appendChild(item);
+    });
+
+    // Conversation categories section
+    const convHeader = document.createElement('h3');
+    convHeader.style.cssText = 'margin: 20px 0 15px; color: #555; border-top: 2px solid #eee; padding-top: 15px;';
+    convHeader.textContent = 'Sentence Categories';
+    list.appendChild(convHeader);
+
+    Object.keys(conversations).forEach(convKey => {
+        const conv = conversations[convKey];
+        const progress = getConversationProgress(convKey);
+
+        const item = document.createElement('div');
+        item.className = 'category-progress-item';
+        item.innerHTML = `
+            <span class="icon">${conv.icon}</span>
+            <span class="name">${conv.name}</span>
             <span class="stars">${progress.completed ? '✅' : '⭕'} ⭐${progress.stars}</span>
         `;
         list.appendChild(item);
@@ -306,58 +484,55 @@ function closeBadgeUnlock() {
     document.getElementById('badge-unlock').classList.add('hidden');
 }
 
-// Speech synthesis for Hindi
-let hindiVoice = null;
+// ===========================================
+// HINDI TEXT-TO-SPEECH (Google Translate TTS)
+// ===========================================
+
+let currentAudio = null;
 
 function checkHindiVoice() {
-    if ('speechSynthesis' in window) {
-        // Wait for voices to load
-        speechSynthesis.onvoiceschanged = () => {
-            const voices = speechSynthesis.getVoices();
-            // Try to find Hindi voice
-            hindiVoice = voices.find(voice =>
-                voice.lang.includes('hi') ||
-                voice.name.toLowerCase().includes('hindi')
-            );
-
-            // Fallback to any Indian English voice
-            if (!hindiVoice) {
-                hindiVoice = voices.find(voice =>
-                    voice.lang.includes('en-IN') ||
-                    voice.name.toLowerCase().includes('india')
-                );
-            }
-
-            console.log('Hindi voice:', hindiVoice ? hindiVoice.name : 'Using default');
-        };
-
-        // Trigger voice loading
-        speechSynthesis.getVoices();
-    }
+    // No longer needed for Google TTS, but kept for compatibility
+    console.log('Using Google Translate TTS for natural Hindi pronunciation');
 }
 
-function speakHindi(text) {
+/**
+ * Speak Hindi text using Google Translate TTS
+ * Pass the actual Hindi (Devanagari) text for natural pronunciation
+ */
+function speakHindi(hindiText) {
+    // Stop any currently playing audio
+    if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+    }
+
+    // Encode the Hindi text for URL
+    const encodedText = encodeURIComponent(hindiText);
+
+    // Google Translate TTS URL
+    const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodedText}&tl=hi&client=tw-ob`;
+
+    // Create and play audio
+    currentAudio = new Audio(ttsUrl);
+    currentAudio.playbackRate = 0.9; // Slightly slower for learning
+
+    currentAudio.play().catch(error => {
+        console.warn('Google TTS failed, falling back to Web Speech API:', error);
+        // Fallback to Web Speech API if Google TTS fails
+        speakHindiFallback(hindiText);
+    });
+}
+
+/**
+ * Fallback to Web Speech API if Google TTS is unavailable
+ */
+function speakHindiFallback(text) {
     if ('speechSynthesis' in window) {
-        // Cancel any ongoing speech
         speechSynthesis.cancel();
-
         const utterance = new SpeechSynthesisUtterance(text);
-
-        if (hindiVoice) {
-            utterance.voice = hindiVoice;
-        }
-
-        // Adjust speech parameters for clarity
-        utterance.rate = 0.8; // Slower for learning
-        utterance.pitch = 1.1;
-        utterance.volume = 1;
-
-        // Try setting Hindi language
         utterance.lang = 'hi-IN';
-
+        utterance.rate = 0.8;
         speechSynthesis.speak(utterance);
-    } else {
-        console.warn('Speech synthesis not supported');
     }
 }
 

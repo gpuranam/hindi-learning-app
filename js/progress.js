@@ -12,7 +12,12 @@ const badges = [
     { id: 'first_game', name: 'Gamer', icon: '🎮', description: 'Play your first game', condition: (p) => p.gamesPlayed >= 1 },
     { id: 'five_games', name: 'Game Master', icon: '🏆', description: 'Play 5 games', condition: (p) => p.gamesPlayed >= 5 },
     { id: 'perfect_match', name: 'Perfect Match', icon: '💯', description: 'Get 100% in match game', condition: (p) => p.perfectGames >= 1 },
-    { id: 'master', name: 'Hindi Master', icon: '👑', description: 'Complete all lessons', condition: (p) => p.lessonsCompleted >= 6 }
+    { id: 'master', name: 'Hindi Master', icon: '👑', description: 'Complete all lessons', condition: (p) => p.lessonsCompleted >= 6 },
+    // Sentence-related badges
+    { id: 'first_conversation', name: 'First Chat', icon: '💬', description: 'Complete your first conversation lesson', condition: (p) => p.conversationsCompleted >= 1 },
+    { id: 'chatty', name: 'Chatty', icon: '🗣️', description: 'Complete 3 conversation lessons', condition: (p) => p.conversationsCompleted >= 3 },
+    { id: 'sentence_master', name: 'Sentence Pro', icon: '📝', description: 'Learn 20 sentences', condition: (p) => p.sentencesLearned >= 20 },
+    { id: 'bilingual', name: 'Bilingual Star', icon: '🌍', description: 'Complete all conversation categories', condition: (p) => Object.keys(p.conversationProgress || {}).length >= 6 }
 ];
 
 // Default progress structure
@@ -24,7 +29,11 @@ function getDefaultProgress() {
         perfectGames: 0,
         categoryProgress: {},
         earnedBadges: [],
-        lastPlayed: null
+        lastPlayed: null,
+        // Sentence/Conversation progress
+        conversationsCompleted: 0,
+        sentencesLearned: 0,
+        conversationProgress: {}
     };
 }
 
@@ -150,4 +159,66 @@ function getCategoryProgress(category) {
 // Check if badge is earned
 function isBadgeEarned(badgeId) {
     return currentProgress.earnedBadges.includes(badgeId);
+}
+
+// ===========================================
+// Sentence/Conversation Progress Functions
+// ===========================================
+
+// Mark a conversation lesson as completed
+function completeSentenceLesson(conversationCategory, sentenceCount) {
+    if (!currentProgress.conversationProgress) {
+        currentProgress.conversationProgress = {};
+    }
+
+    if (!currentProgress.conversationProgress[conversationCategory]) {
+        currentProgress.conversationProgress[conversationCategory] = {
+            completed: false,
+            stars: 0,
+            timesCompleted: 0,
+            sentencesLearned: 0
+        };
+    }
+
+    const convProgress = currentProgress.conversationProgress[conversationCategory];
+
+    if (!convProgress.completed) {
+        convProgress.completed = true;
+        currentProgress.conversationsCompleted = (currentProgress.conversationsCompleted || 0) + 1;
+    }
+
+    convProgress.timesCompleted++;
+    convProgress.stars++;
+    convProgress.sentencesLearned += sentenceCount || 0;
+
+    currentProgress.sentencesLearned = (currentProgress.sentencesLearned || 0) + (sentenceCount || 0);
+    currentProgress.totalStars++;
+
+    saveProgress(currentProgress);
+    updateStarsDisplay();
+
+    return checkBadges();
+}
+
+// Get conversation category progress for display
+function getConversationProgress(conversationCategory) {
+    if (!currentProgress.conversationProgress) {
+        currentProgress.conversationProgress = {};
+    }
+    return currentProgress.conversationProgress[conversationCategory] || {
+        completed: false,
+        stars: 0,
+        timesCompleted: 0,
+        sentencesLearned: 0
+    };
+}
+
+// Get overall conversation progress percentage
+function getConversationProgressPercentage() {
+    if (typeof conversations === 'undefined') return 0;
+
+    const totalCategories = Object.keys(conversations).length;
+    const completedCategories = Object.values(currentProgress.conversationProgress || {})
+        .filter(cat => cat.completed).length;
+    return Math.round((completedCategories / totalCategories) * 100);
 }

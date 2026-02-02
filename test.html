@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hindi Learning App - Test Suite</title>
+    <style>
+        body {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #569cd6;
+        }
+        .pass {
+            color: #4ec9b0;
+        }
+        .fail {
+            color: #f44747;
+        }
+        .summary {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 1.2em;
+        }
+        .summary.success {
+            background: #2d4a2d;
+            border: 2px solid #4ec9b0;
+        }
+        .summary.failure {
+            background: #4a2d2d;
+            border: 2px solid #f44747;
+        }
+        #output {
+            white-space: pre-wrap;
+            background: #252526;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .run-btn {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        .run-btn:hover {
+            background: #1177bb;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Hindi Learning App - Test Suite</h1>
+    <p>Testing sentences feature with TDD approach</p>
+    <button class="run-btn" onclick="executeTests()">Run Tests</button>
+
+    <div id="output"></div>
+    <div id="summary"></div>
+
+    <!-- Load app scripts in order -->
+    <script src="js/lessons.js"></script>
+    <script src="js/sentences.js"></script>
+    <script src="js/progress.js"></script>
+    <script src="js/tests.js"></script>
+
+    <script>
+        // Override console.log to display in page
+        const output = document.getElementById('output');
+        const originalLog = console.log;
+        const originalError = console.error;
+
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const text = args.join(' ');
+            const span = document.createElement('span');
+            span.className = text.includes('✅') ? 'pass' : '';
+            span.textContent = text + '\n';
+            output.appendChild(span);
+        };
+
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            const text = args.join(' ');
+            const span = document.createElement('span');
+            span.className = 'fail';
+            span.textContent = text + '\n';
+            output.appendChild(span);
+        };
+
+        function executeTests() {
+            output.innerHTML = '';
+            document.getElementById('summary').innerHTML = '';
+
+            try {
+                const passed = runAllTests();
+
+                const summaryDiv = document.getElementById('summary');
+                summaryDiv.className = 'summary ' + (passed ? 'success' : 'failure');
+                summaryDiv.innerHTML = passed
+                    ? '✅ ALL TESTS PASSED! Build is valid.'
+                    : '❌ SOME TESTS FAILED! Build is invalid.';
+            } catch (e) {
+                console.error('Test execution error: ' + e.message);
+                const summaryDiv = document.getElementById('summary');
+                summaryDiv.className = 'summary failure';
+                summaryDiv.innerHTML = '❌ TEST ERROR: ' + e.message;
+            }
+        }
+
+        // Auto-run tests on load
+        window.onload = executeTests;
+    </script>
+</body>
+</html>

@@ -881,3 +881,220 @@ body {
         transform: translateY(0);
     }
 }
+
+/* ===========================================
+   CONVERSATIONS / SENTENCES SECTION
+   =========================================== */
+
+.conversations-section {
+    margin: 30px 0;
+}
+
+.conversations-section h2 {
+    color: white;
+    text-align: center;
+    margin-bottom: 5px;
+    font-size: 1.5rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.section-subtitle {
+    color: rgba(255, 255, 255, 0.85);
+    text-align: center;
+    margin-bottom: 15px;
+    font-size: 1rem;
+}
+
+.conversation-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.conversation-btn {
+    background: linear-gradient(135deg, #fff 0%, #f8f8f8 100%);
+    border: 3px solid transparent;
+    border-radius: 18px;
+    padding: 18px 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--button-shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: slideUp 0.5s ease backwards;
+}
+
+.conversation-btn:nth-child(1) { animation-delay: 0s; }
+.conversation-btn:nth-child(2) { animation-delay: 0.05s; }
+.conversation-btn:nth-child(3) { animation-delay: 0.1s; }
+.conversation-btn:nth-child(4) { animation-delay: 0.15s; }
+.conversation-btn:nth-child(5) { animation-delay: 0.2s; }
+.conversation-btn:nth-child(6) { animation-delay: 0.25s; }
+
+.conversation-btn:hover {
+    transform: scale(1.05);
+    border-color: var(--purple-color);
+    box-shadow: 0 10px 30px rgba(168, 85, 247, 0.3);
+}
+
+.conversation-btn:active {
+    transform: scale(0.98);
+}
+
+.conv-icon {
+    font-size: 36px;
+}
+
+.conv-name {
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: #555;
+    text-align: center;
+}
+
+.conv-progress {
+    font-size: 0.85rem;
+    color: var(--green-color);
+}
+
+/* Sentence Learning Screen */
+#sentence-screen h2 {
+    color: white;
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 1.4rem;
+}
+
+.sentence-card {
+    background: white;
+    border-radius: 25px;
+    padding: 25px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 20px;
+}
+
+.sentence-context {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    border-radius: 12px;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    border-left: 4px solid var(--blue-color);
+}
+
+.context-label {
+    display: block;
+    font-size: 0.8rem;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+.context-text {
+    font-size: 1rem;
+    color: var(--blue-color);
+    font-weight: bold;
+}
+
+.sentence-hindi {
+    font-size: 1.8rem;
+    color: var(--primary-color);
+    text-align: center;
+    margin-bottom: 12px;
+    font-weight: bold;
+    line-height: 1.4;
+}
+
+.sentence-romanized {
+    font-size: 1.1rem;
+    color: #666;
+    text-align: center;
+    margin-bottom: 8px;
+    font-style: italic;
+}
+
+.sentence-english {
+    font-size: 1.2rem;
+    color: #333;
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 10px;
+    background: #f5f5f5;
+    border-radius: 10px;
+}
+
+.sentence-audio {
+    display: block;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.linked-words-section {
+    border-top: 2px dashed #eee;
+    padding-top: 15px;
+}
+
+.linked-label {
+    display: block;
+    font-size: 0.85rem;
+    color: #888;
+    margin-bottom: 10px;
+}
+
+.linked-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.linked-word {
+    background: linear-gradient(135deg, var(--accent-color), var(--orange-color));
+    color: white;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+.linked-word:hover {
+    transform: scale(1.05);
+}
+
+.linked-word .word-hindi {
+    font-size: 1rem;
+}
+
+.linked-word .word-english {
+    font-size: 0.8rem;
+    opacity: 0.9;
+}
+
+/* Sentence screen responsive */
+@media (max-width: 400px) {
+    .sentence-hindi {
+        font-size: 1.5rem;
+    }
+
+    .sentence-romanized {
+        font-size: 1rem;
+    }
+
+    .conversation-grid {
+        gap: 10px;
+    }
+
+    .conv-icon {
+        font-size: 30px;
+    }
+
+    .conv-name {
+        font-size: 0.85rem;
+    }
+}
