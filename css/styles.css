@@ -1098,3 +1098,161 @@ body {
         font-size: 0.85rem;
     }
 }
+
+/* ===========================================
+   FEEDBACK SECTION
+   =========================================== */
+
+.feedback-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    border: none;
+    border-radius: 15px;
+    padding: 15px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: var(--button-shadow);
+    transition: all 0.3s ease;
+    margin-top: 12px;
+}
+
+.feedback-btn:hover {
+    transform: scale(1.02);
+}
+
+#feedback-screen h2 {
+    color: white;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.feedback-intro {
+    color: rgba(255, 255, 255, 0.9);
+    text-align: center;
+    margin-bottom: 20px;
+    font-size: 1rem;
+}
+
+.feedback-container {
+    background: white;
+    border-radius: 25px;
+    padding: 25px;
+    box-shadow: var(--card-shadow);
+}
+
+.mic-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 20px;
+    background: linear-gradient(135deg, var(--primary-color), var(--pink-color));
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: var(--card-shadow);
+    transition: all 0.3s ease;
+}
+
+.mic-btn:hover {
+    transform: scale(1.05);
+}
+
+.mic-btn.recording {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    animation: pulse-recording 1s infinite;
+}
+
+@keyframes pulse-recording {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+    50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+}
+
+.mic-icon {
+    font-size: 40px;
+}
+
+.mic-text {
+    color: white;
+    font-size: 0.85rem;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.recording-status {
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--primary-color);
+    min-height: 24px;
+    margin-bottom: 15px;
+}
+
+.feedback-preview {
+    margin-bottom: 20px;
+}
+
+.feedback-preview label {
+    display: block;
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+.feedback-preview textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 15px;
+    font-family: inherit;
+    font-size: 1rem;
+    resize: vertical;
+    transition: border-color 0.3s ease;
+}
+
+.feedback-preview textarea:focus {
+    outline: none;
+    border-color: var(--purple-color);
+}
+
+.submit-feedback-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--green-color), var(--secondary-color));
+    color: white;
+    border: none;
+    border-radius: 15px;
+    padding: 18px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: var(--button-shadow);
+    transition: all 0.3s ease;
+}
+
+.submit-feedback-btn:hover:not(:disabled) {
+    transform: scale(1.02);
+}
+
+.submit-feedback-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.feedback-status {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 1rem;
+    min-height: 24px;
+}
+
+.feedback-status.success {
+    color: var(--green-color);
+}
+
+.feedback-status.error {
+    color: var(--primary-color);
+}

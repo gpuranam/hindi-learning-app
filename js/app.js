@@ -18,7 +18,8 @@ const screens = {
     matchGame: document.getElementById('match-game-screen'),
     listenGame: document.getElementById('listen-game-screen'),
     pictureGame: document.getElementById('picture-game-screen'),
-    progress: document.getElementById('progress-screen')
+    progress: document.getElementById('progress-screen'),
+    feedback: document.getElementById('feedback-screen')
 };
 
 // Initialize app
@@ -82,6 +83,13 @@ function setupEventListeners() {
     document.getElementById('back-from-listen').addEventListener('click', goHome);
     document.getElementById('back-from-picture').addEventListener('click', goHome);
     document.getElementById('back-from-progress').addEventListener('click', goHome);
+    document.getElementById('back-from-feedback').addEventListener('click', goHome);
+
+    // Feedback
+    document.getElementById('show-feedback').addEventListener('click', showFeedbackScreen);
+    document.getElementById('mic-btn').addEventListener('click', toggleVoiceRecording);
+    document.getElementById('submit-feedback').addEventListener('click', submitFeedback);
+    document.getElementById('feedback-text').addEventListener('input', updateSubmitButton);
 
     // Flashcard navigation
     document.getElementById('prev-card').addEventListener('click', prevCard);
@@ -640,3 +648,183 @@ document.addEventListener('click', (e) => {
         animateMascot();
     }
 });
+
+// ===========================================
+// FEEDBACK SYSTEM
+// ===========================================
+
+// IMPORTANT: Replace this with your Formspree form ID
+// Create a free form at https://formspree.io and paste the form ID here
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/YOUR_FORM_ID';
+
+let recognition = null;
+let isRecording = false;
+
+// Show feedback screen
+function showFeedbackScreen() {
+    showScreen('feedback');
+    resetFeedbackForm();
+}
+
+// Reset feedback form
+function resetFeedbackForm() {
+    document.getElementById('feedback-text').value = '';
+    document.getElementById('feedback-status').textContent = '';
+    document.getElementById('feedback-status').className = 'feedback-status';
+    document.getElementById('recording-status').textContent = '';
+    document.getElementById('submit-feedback').disabled = true;
+
+    const micBtn = document.getElementById('mic-btn');
+    micBtn.classList.remove('recording');
+    micBtn.querySelector('.mic-text').textContent = 'Tap to Speak';
+}
+
+// Update submit button state
+function updateSubmitButton() {
+    const feedbackText = document.getElementById('feedback-text').value.trim();
+    document.getElementById('submit-feedback').disabled = feedbackText.length === 0;
+}
+
+// Toggle voice recording
+function toggleVoiceRecording() {
+    if (isRecording) {
+        stopRecording();
+    } else {
+        startRecording();
+    }
+}
+
+// Start voice recording
+function startRecording() {
+    // Check for speech recognition support
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        document.getElementById('recording-status').textContent =
+            'Voice input not supported. Please type your feedback.';
+        return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US'; // Feedback in English
+
+    const micBtn = document.getElementById('mic-btn');
+    const feedbackText = document.getElementById('feedback-text');
+    const recordingStatus = document.getElementById('recording-status');
+
+    recognition.onstart = () => {
+        isRecording = true;
+        micBtn.classList.add('recording');
+        micBtn.querySelector('.mic-text').textContent = 'Tap to Stop';
+        recordingStatus.textContent = '🔴 Listening...';
+    };
+
+    recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+        }
+        feedbackText.value = transcript;
+        updateSubmitButton();
+    };
+
+    recognition.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        if (event.error === 'not-allowed') {
+            recordingStatus.textContent = 'Microphone access denied. Please allow mic access.';
+        } else {
+            recordingStatus.textContent = 'Error: ' + event.error;
+        }
+        stopRecording();
+    };
+
+    recognition.onend = () => {
+        if (isRecording) {
+            // Restart if still supposed to be recording
+            recognition.start();
+        }
+    };
+
+    try {
+        recognition.start();
+    } catch (e) {
+        recordingStatus.textContent = 'Could not start voice input.';
+    }
+}
+
+// Stop voice recording
+function stopRecording() {
+    isRecording = false;
+
+    if (recognition) {
+        recognition.stop();
+        recognition = null;
+    }
+
+    const micBtn = document.getElementById('mic-btn');
+    micBtn.classList.remove('recording');
+    micBtn.querySelector('.mic-text').textContent = 'Tap to Speak';
+    document.getElementById('recording-status').textContent = '';
+}
+
+// Submit feedback
+async function submitFeedback() {
+    const feedbackText = document.getElementById('feedback-text').value.trim();
+    const statusEl = document.getElementById('feedback-status');
+    const submitBtn = document.getElementById('submit-feedback');
+
+    if (!feedbackText) {
+        statusEl.textContent = 'Please enter your feedback first.';
+        statusEl.className = 'feedback-status error';
+        return;
+    }
+
+    // Stop recording if active
+    if (isRecording) {
+        stopRecording();
+    }
+
+    submitBtn.disabled = true;
+    statusEl.textContent = 'Sending...';
+    statusEl.className = 'feedback-status';
+
+    const feedbackData = {
+        feedback: feedbackText,
+        timestamp: new Date().toISOString(),
+        userAgent: navigator.userAgent,
+        appVersion: '1.0',
+        totalStars: currentProgress.totalStars,
+        lessonsCompleted: currentProgress.lessonsCompleted
+    };
+
+    try {
+        const response = await fetch(FORMSPREE_ENDPOINT, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(feedbackData)
+        });
+
+        if (response.ok) {
+            statusEl.textContent = '✅ Thank you for your feedback!';
+            statusEl.className = 'feedback-status success';
+            document.getElementById('feedback-text').value = '';
+
+            // Return home after delay
+            setTimeout(() => {
+                goHome();
+            }, 2000);
+        } else {
+            throw new Error('Failed to submit');
+        }
+    } catch (error) {
+        console.error('Feedback submission error:', error);
+        statusEl.textContent = '❌ Could not send. Please try again.';
+        statusEl.className = 'feedback-status error';
+        submitBtn.disabled = false;
+    }
+}

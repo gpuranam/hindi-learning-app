@@ -112,6 +112,10 @@
             <button class="progress-btn" id="show-progress">
                 🏆 My Progress
             </button>
+
+            <button class="feedback-btn" id="show-feedback">
+                💬 Give Feedback
+            </button>
         </main>
 
         <!-- Flashcard Screen -->
@@ -251,6 +255,33 @@
             <div class="category-progress-list" id="category-progress-list"></div>
 
             <button class="reset-btn" id="reset-progress">🔄 Start Fresh</button>
+        </div>
+
+        <!-- Feedback Screen -->
+        <div id="feedback-screen" class="screen">
+            <button class="back-btn" id="back-from-feedback">← Back</button>
+            <h2>Give Feedback! 💬</h2>
+            <p class="feedback-intro">Help us make the app better! Tap the mic and tell us your thoughts.</p>
+
+            <div class="feedback-container">
+                <button class="mic-btn" id="mic-btn">
+                    <span class="mic-icon">🎤</span>
+                    <span class="mic-text">Tap to Speak</span>
+                </button>
+
+                <div class="recording-status" id="recording-status"></div>
+
+                <div class="feedback-preview">
+                    <label>Your Feedback:</label>
+                    <textarea id="feedback-text" placeholder="Tap the mic above or type here..."></textarea>
+                </div>
+
+                <button class="submit-feedback-btn" id="submit-feedback" disabled>
+                    📤 Send Feedback
+                </button>
+
+                <div class="feedback-status" id="feedback-status"></div>
+            </div>
         </div>
 
         <!-- Celebration Overlay -->
